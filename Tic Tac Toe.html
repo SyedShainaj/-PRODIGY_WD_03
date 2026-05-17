@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Tic Tac Toe</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:'Poppins',sans-serif;
+    }
+
+    body{
+      min-height:100vh;
+      background:
+      radial-gradient(circle at top left,#2563eb 0%,transparent 30%),
+      radial-gradient(circle at bottom right,#7c3aed 0%,transparent 30%),
+      #0f172a;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      overflow:hidden;
+      padding:20px;
+      color:white;
+    }
+
+    .background-glow{
+      position:absolute;
+      width:600px;
+      height:600px;
+      background:#2563eb;
+      filter:blur(180px);
+      opacity:0.18;
+      top:-200px;
+      left:-200px;
+      z-index:0;
+    }
+
+    .background-glow2{
+      position:absolute;
+      width:500px;
+      height:500px;
+      background:#7c3aed;
+      filter:blur(180px);
+      opacity:0.18;
+      bottom:-200px;
+      right:-150px;
+      z-index:0;
+    }
+
+    .container{
+      position:relative;
+      z-index:2;
+      width:100%;
+      max-width:500px;
+      background:rgba(255,255,255,0.08);
+      backdrop-filter:blur(20px);
+      border:1px solid rgba(255,255,255,0.1);
+      border-radius:28px;
+      padding:35px;
+      box-shadow:0 20px 60px rgba(0,0,0,0.4);
+      animation:fadeIn 0.8s ease;
+    }
+
+    @keyframes fadeIn{
+      from{
+        opacity:0;
+        transform:translateY(20px);
+      }
+      to{
+        opacity:1;
+        transform:translateY(0);
+      }
+    }
+
+    .logo{
+      width:80px;
+      height:80px;
+      margin:auto;
+      margin-bottom:20px;
+      border-radius:20px;
+      background:linear-gradient(135deg,#facc15,#f97316);
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      font-size:38px;
+      font-weight:bold;
+      color:#111827;
+      box-shadow:0 10px 25px rgba(250,204,21,0.4);
+    }
+
+    h1{
+      text-align:center;
+      font-size:40px;
+      font-weight:700;
+      margin-bottom:12px;
+    }
+
+    .subtitle{
+      text-align:center;
+      color:#cbd5e1;
+      line-height:1.7;
+      font-size:15px;
+      margin-bottom:30px;
+    }
+
+    label{
+      display:block;
+      margin-bottom:8px;
+      margin-top:18px;
+      font-weight:500;
+      color:#f1f5f9;
+    }
+
+    input,select{
+      width:100%;
+      padding:14px;
+      border:none;
+      outline:none;
+      border-radius:14px;
+      background:rgba(255,255,255,0.1);
+      color:white;
+      font-size:15px;
+      border:1px solid rgba(255,255,255,0.08);
+      transition:0.3s;
+    }
+
+    input:focus,
+    select:focus{
+      border:1px solid #38bdf8;
+      box-shadow:0 0 15px rgba(56,189,248,0.4);
+    }
+
+    input::placeholder{
+      color:#cbd5e1;
+    }
+
+    option{
+      color:black;
+    }
+
+    .btn{
+      width:100%;
+      margin-top:28px;
+      padding:15px;
+      border:none;
+      border-radius:40px;
+      background:linear-gradient(135deg,#facc15,#f97316);
+      color:#111827;
+      font-size:17px;
+      font-weight:700;
+      cursor:pointer;
+      transition:0.3s;
+      box-shadow:0 10px 25px rgba(250,204,21,0.35);
+    }
+
+    .btn:hover{
+      transform:translateY(-3px) scale(1.01);
+    }
+
+    .game-box{
+      display:none;
+    }
+
+    .score-board{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      margin:25px 0;
+    }
+
+    .score-card{
+      flex:1;
+      padding:18px;
+      border-radius:18px;
+      background:rgba(255,255,255,0.08);
+      text-align:center;
+      border:1px solid rgba(255,255,255,0.08);
+      transition:0.3s;
+    }
+
+    .score-card:hover{
+      transform:translateY(-4px);
+      background:rgba(255,255,255,0.12);
+    }
+
+    .score-card h3{
+      font-size:14px;
+      margin-bottom:8px;
+      color:#e2e8f0;
+    }
+
+    .score-card p{
+      font-size:30px;
+      font-weight:bold;
+      color:#facc15;
+    }
+
+    .status{
+      text-align:center;
+      font-size:20px;
+      font-weight:600;
+      margin-bottom:25px;
+      color:#ffffff;
+    }
+
+    .board{
+      display:grid;
+      grid-template-columns:repeat(3,110px);
+      grid-template-rows:repeat(3,110px);
+      gap:12px;
+      justify-content:center;
+    }
+
+    .cell{
+      width:110px;
+      height:110px;
+      border-radius:24px;
+      background:rgba(255,255,255,0.08);
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      font-size:50px;
+      font-weight:700;
+      cursor:pointer;
+      transition:0.3s;
+      border:1px solid rgba(255,255,255,0.08);
+      backdrop-filter:blur(10px);
+    }
+
+    .cell:hover{
+      transform:scale(1.05);
+      background:rgba(255,255,255,0.15);
+      box-shadow:0 0 18px rgba(255,255,255,0.15);
+    }
+
+    .x{
+      color:#facc15;
+      text-shadow:0 0 15px rgba(250,204,21,0.5);
+    }
+
+    .o{
+      color:#38bdf8;
+      text-shadow:0 0 15px rgba(56,189,248,0.5);
+    }
+
+    .buttons{
+      display:flex;
+      gap:12px;
+      margin-top:28px;
+    }
+
+    .small-btn{
+      flex:1;
+      padding:14px;
+      border:none;
+      border-radius:40px;
+      font-size:15px;
+      font-weight:600;
+      cursor:pointer;
+      transition:0.3s;
+    }
+
+    .restart{
+      background:white;
+      color:#111827;
+    }
+
+    .newgame{
+      background:linear-gradient(135deg,#38bdf8,#2563eb);
+      color:white;
+    }
+
+    .small-btn:hover{
+      transform:translateY(-3px);
+    }
+
+    .footer{
+      text-align:center;
+      margin-top:24px;
+      color:#cbd5e1;
+      font-size:13px;
+    }
+
+    @media(max-width:520px){
+
+      .container{
+        padding:25px;
+      }
+
+      h1{
+        font-size:32px;
+      }
+
+      .board{
+        grid-template-columns:repeat(3,90px);
+        grid-template-rows:repeat(3,90px);
+      }
+
+      .cell{
+        width:90px;
+        height:90px;
+        font-size:40px;
+      }
+
+      .score-board{
+        flex-direction:column;
+      }
+
+      .buttons{
+        flex-direction:column;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="background-glow"></div>
+<div class="background-glow2"></div>
+
+<div class="container">
+
+  <div class="setup-box" id="setupBox">
+
+    <div class="logo">XO</div>
+
+    <h1>Tic Tac Toe</h1>
+
+    <p class="subtitle">
+      Challenge your friends or play against AI in this modern and interactive Tic Tac Toe experience.
+      Track scores, enjoy smooth animations, and compete to win.
+    </p>
+
+    <label>Select Game Mode</label>
+
+    <select id="gameMode" onchange="changeMode()">
+      <option value="two">Two Players</option>
+      <option value="ai">Play Against AI</option>
+    </select>
+
+    <label>Player 1 Name</label>
+
+    <input type="text" id="player1" placeholder="Enter Player 1 Name">
+
+    <label id="player2Label">Player 2 Name</label>
+
+    <input type="text" id="player2" placeholder="Enter Player 2 Name">
+
+    <button class="btn" onclick="startGame()">
+      Start Game
+    </button>
+
+  </div>
+
+  <div class="game-box" id="gameBox">
+
+    <div class="logo">🎮</div>
+
+    <h1>Game Arena</h1>
+
+    <div class="score-board">
+
+      <div class="score-card">
+        <h3 id="name1">Player 1</h3>
+        <p id="score1">0</p>
+      </div>
+
+      <div class="score-card">
+        <h3>Draws</h3>
+        <p id="drawScore">0</p>
+      </div>
+
+      <div class="score-card">
+        <h3 id="name2">Player 2</h3>
+        <p id="score2">0</p>
+      </div>
+
+    </div>
+
+    <div class="status" id="status">
+      Player X Turn
+    </div>
+
+    <div class="board">
+
+      <div class="cell" data-index="0"></div>
+      <div class="cell" data-index="1"></div>
+      <div class="cell" data-index="2"></div>
+
+      <div class="cell" data-index="3"></div>
+      <div class="cell" data-index="4"></div>
+      <div class="cell" data-index="5"></div>
+
+      <div class="cell" data-index="6"></div>
+      <div class="cell" data-index="7"></div>
+      <div class="cell" data-index="8"></div>
+
+    </div>
+
+    <div class="buttons">
+
+      <button class="small-btn restart" onclick="restartRound()">
+        Restart Round
+      </button>
+
+      <button class="small-btn newgame" onclick="newGame()">
+        New Game
+      </button>
+
+    </div>
+
+    <div class="footer">
+      Designed with ❤️ for a professional gaming experience
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+
+const setupBox = document.getElementById("setupBox");
+const gameBox = document.getElementById("gameBox");
+const gameMode = document.getElementById("gameMode");
+
+const player1Input = document.getElementById("player1");
+const player2Input = document.getElementById("player2");
+const player2Label = document.getElementById("player2Label");
+
+const name1 = document.getElementById("name1");
+const name2 = document.getElementById("name2");
+
+const score1Text = document.getElementById("score1");
+const score2Text = document.getElementById("score2");
+const drawScoreText = document.getElementById("drawScore");
+
+const statusText = document.getElementById("status");
+
+const cells = document.querySelectorAll(".cell");
+
+let player1Name = "Player 1";
+let player2Name = "Player 2";
+
+let mode = "two";
+
+let currentPlayer = "X";
+let gameActive = true;
+
+let gameState = ["","","","","","","","",""];
+
+let player1Score = 0;
+let player2Score = 0;
+let drawScore = 0;
+
+const winningConditions = [
+
+[0,1,2],
+[3,4,5],
+[6,7,8],
+
+[0,3,6],
+[1,4,7],
+[2,5,8],
+
+[0,4,8],
+[2,4,6]
+
+];
+
+cells.forEach(cell => {
+  cell.addEventListener("click", handleCellClick);
+});
+
+function changeMode(){
+
+  if(gameMode.value === "ai"){
+
+    player2Label.innerText = "Opponent";
+
+    player2Input.value = "AI Opponent";
+
+    player2Input.disabled = true;
+
+  }else{
+
+    player2Label.innerText = "Player 2 Name";
+
+    player2Input.value = "";
+
+    player2Input.disabled = false;
+  }
+}
+
+function startGame(){
+
+  mode = gameMode.value;
+
+  player1Name = player1Input.value.trim() || "Player 1";
+
+  player2Name = mode === "ai"
+  ? "AI Opponent"
+  : player2Input.value.trim() || "Player 2";
+
+  name1.innerText = player1Name + " (X)";
+  name2.innerText = player2Name + " (O)";
+
+  setupBox.style.display = "none";
+  gameBox.style.display = "block";
+
+  restartRound();
+}
+
+function handleCellClick(){
+
+  const index = this.getAttribute("data-index");
+
+  if(gameState[index] !== "" || !gameActive){
+    return;
+  }
+
+  makeMove(index,currentPlayer);
+
+  if(checkResult()){
+    return;
+  }
+
+  currentPlayer = currentPlayer === "X" ? "O" : "X";
+
+  updateStatus();
+
+  if(mode === "ai" && currentPlayer === "O" && gameActive){
+
+    setTimeout(aiMove,500);
+  }
+}
+
+function makeMove(index,player){
+
+  gameState[index] = player;
+
+  cells[index].innerText = player;
+
+  cells[index].classList.add(player.toLowerCase());
+}
+
+function aiMove(){
+
+  let emptyCells = [];
+
+  for(let i=0;i<gameState.length;i++){
+
+    if(gameState[i] === ""){
+      emptyCells.push(i);
+    }
+  }
+
+  if(emptyCells.length === 0 || !gameActive){
+    return;
+  }
+
+  let randomIndex = Math.floor(Math.random()*emptyCells.length);
+
+  let aiChoice = emptyCells[randomIndex];
+
+  makeMove(aiChoice,"O");
+
+  if(checkResult()){
+    return;
+  }
+
+  currentPlayer = "X";
+
+  updateStatus();
+}
+
+function checkResult(){
+
+  let roundWon = false;
+
+  for(let i=0;i<winningConditions.length;i++){
+
+    const condition = winningConditions[i];
+
+    const a = gameState[condition[0]];
+    const b = gameState[condition[1]];
+    const c = gameState[condition[2]];
+
+    if(a === "" || b === "" || c === ""){
+      continue;
+    }
+
+    if(a === b && b === c){
+
+      roundWon = true;
+      break;
+    }
+  }
+
+  if(roundWon){
+
+    gameActive = false;
+
+    if(currentPlayer === "X"){
+
+      player1Score++;
+
+      score1Text.innerText = player1Score;
+
+      statusText.innerText = player1Name + " Wins! 🎉";
+
+    }else{
+
+      player2Score++;
+
+      score2Text.innerText = player2Score;
+
+      statusText.innerText = player2Name + " Wins! 🎉";
+    }
+
+    return true;
+  }
+
+  if(!gameState.includes("")){
+
+    gameActive = false;
+
+    drawScore++;
+
+    drawScoreText.innerText = drawScore;
+
+    statusText.innerText = "Game Draw! 🤝";
+
+    return true;
+  }
+
+  return false;
+}
+
+function updateStatus(){
+
+  if(currentPlayer === "X"){
+
+    statusText.innerText = player1Name + "'s Turn (X)";
+
+  }else{
+
+    statusText.innerText = player2Name + "'s Turn (O)";
+  }
+}
+
+function restartRound(){
+
+  currentPlayer = "X";
+
+  gameActive = true;
+
+  gameState = ["","","","","","","","",""];
+
+  cells.forEach(cell => {
+
+    cell.innerText = "";
+
+    cell.classList.remove("x");
+    cell.classList.remove("o");
+  });
+
+  updateStatus();
+}
+
+function newGame(){
+
+  player1Score = 0;
+  player2Score = 0;
+  drawScore = 0;
+
+  score1Text.innerText = "0";
+  score2Text.innerText = "0";
+  drawScoreText.innerText = "0";
+
+  gameBox.style.display = "none";
+  setupBox.style.display = "block";
+
+  restartRound();
+}
+
+</script>
+
+</body>
+</html>
